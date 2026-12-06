@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isPT() { return signedIn() && request.auth.uid == "F03sVmlZTmZnzexXD0w8oDWqPXH3"; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if isPT() || isOwner(uid);
+      allow create: if isOwner(uid) && request.resource.data.role == "athlete";
+      allow update: if isPT() || (isOwner(uid) &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.email == resource.data.email);
+      allow delete: if isPT();
+    }
+
+    match /programs/{athleteUid} {
+      allow read: if isPT() || isOwner(athleteUid);
+      allow create, update, delete: if isPT();
+    }
+
+    match /logs/{athleteUid}/entries/{entryId} {
+      allow read: if isPT() || isOwner(athleteUid);
+      allow create, update: if isPT() || isOwner(athleteUid);
+      allow delete: if isPT() || isOwner(athleteUid);
+    }
+  }
+}

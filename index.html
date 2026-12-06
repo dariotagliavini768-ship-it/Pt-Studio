@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111719">
+<link rel="manifest" href="manifest.webmanifest">
+<title>PT STUDIO</title>
+<style>
+:root{--bg:#101517;--panel:#1a2226;--panel2:#222d32;--line:#35434a;--text:#f4f6f6;--muted:#a9b5b9;--accent:#dce4e6;--green:#a6d2b7;--red:#e5a5a5}
+*{box-sizing:border-box}body{margin:0;background:#101517;color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(90deg,rgba(8,12,14,.94),rgba(8,12,14,.83)),url("gym-background.jpg") center/cover no-repeat}
+body:after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 15%,rgba(115,132,139,.10),transparent 45%)}
+header{padding:17px 22px;border-bottom:1px solid #35434a;background:#101517e8;backdrop-filter:blur(12px);display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+.brand{font-weight:850;letter-spacing:.16em}.sub{color:var(--muted);font-size:10px;letter-spacing:.15em}
+main{max-width:1120px;margin:26px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:28px;margin:4px 0}h2{font-size:19px;margin:0 0 14px}p{color:var(--muted)}
+button,input,textarea,select{font:inherit;color:inherit}button{background:var(--accent);color:#111819;border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button.danger{background:#462a2a;color:#ffe1e1}
+input,textarea,select{background:#11181b;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+.card{background:#1a2226ee;border:1px solid var(--line);border-radius:14px;padding:17px;backdrop-filter:blur(9px)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{font-size:30px;font-weight:850}.muted,.note{color:var(--muted)}.note{font-size:12px}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.stack{display:grid;gap:10px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.athlete{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;background:#151d20;gap:12px}.exercise{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#151d20}.exercise-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.setrow{display:grid;grid-template-columns:34px 1fr 1fr 1.2fr;gap:8px;align-items:center;margin:8px 0}.setrow input{padding:8px}.pill{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:var(--green)}.empty{padding:25px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.auth{max-width:430px;margin:9vh auto}.auth .card{padding:25px}.field{margin:12px 0}.status{font-size:12px;color:var(--green)}.error{color:var(--red);font-size:13px;white-space:pre-wrap}.small{font-size:12px}
+@media(max-width:720px){.grid,.two{grid-template-columns:1fr}header{padding:14px}.setrow{grid-template-columns:24px 1fr 1fr 1.1fr;gap:5px}.setrow input{font-size:13px;padding:7px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">PT STUDIO</div><div class="sub">OLD SCHOOL STRENGTH · PERSONAL TRAINING</div></div><div class="row"><span id="who" class="note"></span><button id="logout" class="secondary hidden">Esci</button></div></header>
+<main>
+<section id="auth" class="auth">
+ <div class="card">
+  <div class="sub">BENVENUTO IN</div><h1>PT STUDIO</h1><p>Accedi al tuo spazio di allenamento.</p>
+  <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="nome@email.com"></div>
+  <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Almeno 6 caratteri"></div>
+  <div class="row"><button id="login">Accedi</button><button id="register" class="secondary">Crea account atleta</button></div>
+  <p class="note">L'account PT viene configurato dall'amministratore del progetto. Gli atleti possono registrarsi con la propria email.</p>
+  <div id="authError" class="error"></div>
+ </div>
+</section>
+<section id="pt" class="hidden">
+ <div class="top"><div><div class="sub">AREA PERSONAL TRAINER</div><h1>Dashboard</h1><p>Gestisci atleti, programmi e progressi.</p></div><button id="refresh">Aggiorna elenco</button></div>
+ <div class="grid">
+  <div class="card"><div class="muted">Atleti registrati</div><div class="stat" id="athleteCount">0</div></div>
+  <div class="card"><div class="muted">Schede attive</div><div class="stat" id="programCount">0</div></div>
+  <div class="card"><div class="muted">Esercizi programmati</div><div class="stat" id="exerciseCount">0</div></div>
+ </div>
+ <div class="two" style="margin-top:16px">
+  <div class="card"><h2>Atleti</h2><div id="athleteList" class="stack"></div></div>
+  <div class="card"><h2>Programma atleta</h2><div id="programPanel"><div class="empty">Seleziona un atleta.</div></div></div>
+ </div>
+ <div id="ptError" class="error"></div>
+</section>
+<section id="athleteArea" class="hidden">
+ <div class="top"><div><div class="sub">AREA ATLETA</div><h1>Il mio allenamento</h1><p>Registra carichi, ripetizioni e note per ogni serie.</p></div><span class="pill">Sincronizzazione online</span></div>
+ <div class="card"><div class="row between"><div><div class="sub">PROGRAMMA ATTIVO</div><h2 id="programTitle">La tua scheda</h2></div><span id="syncState" class="status">Connesso</span></div><div id="workout"></div></div>
+ <div id="athleteError" class="error"></div>
+</section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+/* INSERISCI QUI I DATI DEL TUO PROGETTO FIREBASE */
+const firebaseConfig = {
+  apiKey: "AIzaSyCoN-Cj4I_NYlFN4deNBRwZ7b1lgPXc_Y4",
+  authDomain: "pt-studio-93103.firebaseapp.com",
+  projectId: "pt-studio-93103",
+  appId: "1:578774743686:web:7a1b39b1bdc31d77df6f07"
+};
+/* Inserisci lo UID dell'account PT creato in Firebase Authentication */
+const PT_UID = "F03sVmlZTmZnzexXD0w8oDWqPXH3";
+
+const $ = id => document.getElementById(id);
+let app,auth,db,currentUser=null,currentProfile=null,selectedAthlete=null,stopProgram=null,stopLogs=null,programData=null,logData={};
+const configured = !PT_UID.startsWith("INSERISCI");
+function showError(id,msg){$(id).textContent=msg||""}
+function showArea(id){["auth","pt","athleteArea"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+if(configured){app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,handleAuth)}
+else {showArea("auth");showError("authError","Configurazione Firebase necessaria: completa i passaggi nel file README prima di attivare gli accessi.");}
+
+$("login").onclick=async()=>{try{showError("authError","");await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){showError("authError",friendly(e))}};
+$("register").onclick=async()=>{try{showError("authError","");const c=await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);await setDoc(doc(db,"users",c.user.uid),{email:c.user.email,role:"athlete",createdAt:serverTimestamp()})}catch(e){showError("authError",friendly(e))}};
+$("logout").onclick=()=>signOut(auth);
+$("refresh").onclick=loadAthletes;
+function friendly(e){return e?.code==="auth/invalid-credential"?"Email o password non corrette.":e?.code==="auth/email-already-in-use"?"Questa email è già registrata.":e?.message||"Si è verificato un errore."}
+async function handleAuth(user){
+ currentUser=user;$("logout").classList.toggle("hidden",!user);$("who").textContent=user?.email||"";
+ if(!user){showArea("auth");return}
+ const p=await getDoc(doc(db,"users",user.uid));currentProfile=p.exists()?p.data():null;
+ if(user.uid===PT_UID){showArea("pt");await loadAthletes()}
+ else if(currentProfile?.role==="athlete"){showArea("athleteArea");listenAthlete()}
+ else {showArea("auth");showError("authError","Profilo non abilitato. Contatta il tuo Personal Trainer.")}
+}
+async function loadAthletes(){
+ try{
+  const snap=await getDocs(collection(db,"users"));const athletes=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.role==="athlete");
+  $("athleteCount").textContent=athletes.length;
+  $("athleteList").innerHTML=athletes.length?athletes.map(a=>`<div class="athlete"><div><b>${esc(a.email)}</b><div class="note">Account atleta</div></div><button class="secondary" data-id="${a.id}">Apri</button></div>`).join(""):'<div class="empty">Nessun atleta registrato. Chiedi agli atleti di creare un account con la propria email.</div>';
+  $("athleteList").querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>selectAthlete(b.dataset.id));
+  const programs=await getDocs(collection(db,"programs"));let count=0,ex=0;programs.forEach(d=>{count++;ex+=(d.data().exercises||[]).length});$("programCount").textContent=count;$("exerciseCount").textContent=ex;
+ }catch(e){showError("ptError",friendly(e))}
+}
+async function selectAthlete(uid){
+ selectedAthlete=uid;if(stopProgram)stopProgram();if(stopLogs)stopLogs();
+ $("programPanel").innerHTML='<div class="empty">Caricamento…</div>';
+ stopProgram=onSnapshot(doc(db,"programs",uid),snap=>{programData=snap.exists()?snap.data():{title:"Scheda personalizzata",exercises:[]};renderProgramEditor()},e=>showError("ptError",friendly(e)));
+ stopLogs=onSnapshot(collection(db,"logs",uid,"entries"),snap=>{logData={};snap.forEach(d=>logData[d.id]=d.data());renderProgramEditor()});
+}
+function renderProgramEditor(){
+ const p=programData||{title:"Scheda personalizzata",exercises:[]},athlete=selectedAthlete;
+ $("programPanel").innerHTML=`<div class="field"><label>Nome scheda</label><input id="pTitle" value="${esc(p.title)}"></div><div id="editor">${(p.exercises||[]).map((e,i)=>editorExercise(e,i)).join("")}</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button id="addEx">＋ Aggiungi esercizio</button><button class="secondary" id="saveProgram">Salva programma</button></div>`;
+ $("addEx").onclick=()=>{p.exercises.push({id:crypto.randomUUID(),name:"Nuovo esercizio",rest:90,notes:"",sets:[{reps:10,kg:0},{reps:10,kg:0},{reps:10,kg:0}]});renderProgramEditor()};
+ $("saveProgram").onclick=async()=>{p.title=$("pTitle").value;p.exercises=[...$("editor").querySelectorAll(".exercise")].map((el,i)=>readEditorExercise(el,p.exercises[i]));try{await setDoc(doc(db,"programs",athlete),{title:p.title,exercises:p.exercises,updatedAt:serverTimestamp()});showError("ptError","Programma salvato e sincronizzato.")}catch(e){showError("ptError",friendly(e))}};
+ $("editor").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{p.exercises.splice(Number(b.dataset.remove),1);renderProgramEditor()});
+ $("editor").querySelectorAll("[data-addset]").forEach(b=>b.onclick=()=>{
+   const el=b.closest(".exercise");
+   const idx=Number(el.dataset.index);
+   p.exercises[idx]=readEditorExercise(el,p.exercises[idx]);
+   p.exercises[idx].sets.push({reps:10,kg:0});
+   renderProgramEditor();
+ });
+}
+function editorExercise(e,i){return `<div class="exercise" data-index="${i}"><div class="exercise-head"><b>Esercizio ${i+1}</b><button class="danger" data-remove="${i}">Rimuovi</button></div><div class="two" style="margin-top:10px"><div><label>Nome esercizio</label><input data-name value="${esc(e.name)}"></div><div><label>Recupero (secondi)</label><input data-rest type="number" value="${e.rest||90}"></div></div><label style="margin-top:8px">Indicazioni PT</label><input data-notes value="${esc(e.notes||"")}" placeholder="Note tecniche"><div class="note" style="margin-top:10px">Serie · Ripetizioni · Kg programmati</div>${(e.sets||[]).map(s=>`<div class="setrow"><span>•</span><input data-reps type="number" value="${s.reps}" placeholder="Rep"><input data-kg type="number" step=".5" value="${s.kg}" placeholder="Kg"><span class="note">programmati</span></div>`).join("")}<button class="ghost" data-addset>Aggiungi serie</button></div>`}
+function readEditorExercise(el,old){return {id:old.id||crypto.randomUUID(),name:el.querySelector("[data-name]").value,rest:Number(el.querySelector("[data-rest]").value),notes:el.querySelector("[data-notes]").value,sets:[...el.querySelectorAll(".setrow")].map(r=>({reps:Number(r.querySelector("[data-reps]").value),kg:Number(r.querySelector("[data-kg]").value)}))}}
+function listenAthlete(){
+ if(stopProgram)stopProgram();if(stopLogs)stopLogs();
+ stopProgram=onSnapshot(doc(db,"programs",currentUser.uid),s=>{programData=s.exists()?s.data():{title:"Nessuna scheda assegnata",exercises:[]};renderAthlete()},e=>showError("athleteError",friendly(e)));
+ stopLogs=onSnapshot(collection(db,"logs",currentUser.uid,"entries"),s=>{logData={};s.forEach(d=>logData[d.id]=d.data());renderAthlete()},e=>showError("athleteError",friendly(e)));
+}
+function renderAthlete(){
+ const p=programData||{title:"Allenamento",exercises:[]};$("programTitle").textContent=p.title;
+ $("workout").innerHTML=(p.exercises||[]).length?p.exercises.map((e,i)=>{const saved=logData[e.id]||{};return `<div class="exercise"><div class="exercise-head"><b>${esc(e.name)}</b><span class="pill">Recupero ${e.rest}s</span></div>${e.notes?`<p class="note">${esc(e.notes)}</p>`:""}<div class="note">Serie · Ripetizioni effettive · Kg effettivi · Note</div>${e.sets.map((s,j)=>{const v=(saved.sets||[])[j]||{};return `<div class="setrow"><span>${j+1}</span><input type="number" data-reps="${j}" value="${v.reps??s.reps}" placeholder="Rep"><input type="number" step=".5" data-kg="${j}" value="${v.kg??s.kg}" placeholder="Kg"><input data-note="${j}" value="${esc(v.note||"")}" placeholder="Nota"></div>`}).join("")}<button class="secondary" data-save="${esc(e.id)}">Salva risultati</button></div>`}).join(""):'<div class="empty">Il PT non ha ancora assegnato una scheda.</div>';
+ $("workout").querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{const id=b.dataset.save,el=b.closest(".exercise");const sets=[...el.querySelectorAll(".setrow")].map(r=>({reps:Number(r.querySelector("[data-reps]").value),kg:Number(r.querySelector("[data-kg]").value),note:r.querySelector("[data-note]").value}));try{$("syncState").textContent="Salvataggio…";await setDoc(doc(db,"logs",currentUser.uid,"entries",id),{exerciseId:id,sets,updatedAt:serverTimestamp()});$("syncState").textContent="Salvato · sincronizzato"}catch(e){showError("athleteError",friendly(e))}});
+}
+</script>
+</body></html>

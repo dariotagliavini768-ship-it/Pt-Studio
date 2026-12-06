@@ -1,0 +1,9 @@
+{
+  "name": "PT STUDIO",
+  "short_name": "PT STUDIO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101517",
+  "theme_color": "#101517",
+  "icons": []
+}
